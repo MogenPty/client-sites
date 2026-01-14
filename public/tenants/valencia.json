@@ -1,0 +1,31 @@
+{
+  "template": "minimal",
+  "name": "Valencia M",
+  "theme": { "primary": "#8B5CF6", "secondary": "#A78BFA", "bg": "#F3E8FF" },
+  "logo": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400",
+  "hero": {
+    "title": "Valencia Mabika Artistry",
+    "subtitle": "CV, Projects & Creative Works",
+    "image": "https://images.unsplash.com/photo-1544716278-ca5e3f4abd39?w=800"
+  },
+  "pages": {
+    "home": { "title": "Home", "content": "Artist, developer & performer." },
+    "about": {
+      "title": "About",
+      "content": "Experienced in music, dance & web dev."
+    },
+    "cv": {
+      "title": "CV",
+      "content": "Experienced in music, dance & web dev. Download my CV here: https://valencia.co.za/cv"
+    },
+    "projects": {
+      "title": "Projects",
+      "list": ["Valencia Artistry", "Web Apps", "Music Compositions"]
+    },
+    "contact": {
+      "title": "Contact",
+      "email": "valencia@mabika.co.za",
+      "phone": "+27 83 111 2222"
+    }
+  }
+}

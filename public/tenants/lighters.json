@@ -1,0 +1,30 @@
+{
+  "name": "Lighters of the World Organisation",
+  "theme": { "primary": "#DC2626", "secondary": "#EF4444", "bg": "#FEF2F2" },
+  "layout": "full",
+  "logo": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400",
+  "hero": {
+    "title": "Light the Way Against Addiction",
+    "subtitle": "Fighting Drug Abuse & Teen Pregnancies",
+    "image": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=800"
+  },
+  "pages": {
+    "home": {
+      "title": "Home",
+      "content": "Empowering youth through awareness and support."
+    },
+    "about": {
+      "title": "About",
+      "content": "Community-driven non-profit in South Africa."
+    },
+    "services": {
+      "title": "Programs",
+      "list": ["Awareness Workshops", "Counseling", "Youth Mentorship"]
+    },
+    "contact": {
+      "title": "Contact",
+      "email": "info@lighters.org.za",
+      "phone": "+27 11 456 7890"
+    }
+  }
+}

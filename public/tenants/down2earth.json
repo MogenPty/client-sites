@@ -1,0 +1,31 @@
+{
+  "template": "modern",
+  "name": "Down2Earth Health & Beauty Spa",
+  "theme": { "primary": "#8B4513", "secondary": "#D2691E", "bg": "#F5DEB3" },
+  "layout": "modern",
+  "logo": "https://images.unsplash.com/photo-1519046904884-53103b34b206?w=400",
+  "hero": {
+    "title": "Relax & Rejuvenate at Down2Earth Spa",
+    "subtitle": "Swedish Massage, Aromatherapy, Nails & Make-up",
+    "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&fit=crop"
+  },
+  "pages": {
+    "home": {
+      "title": "Home",
+      "content": "Indulge in luxury wellness with our expert Swedish massages and beauty services."
+    },
+    "about": {
+      "title": "About",
+      "content": "Specializing in holistic treatments for body and mind in Randburg."
+    },
+    "services": {
+      "title": "Services",
+      "list": ["Swedish Massage", "Aromatherapy", "Nails", "Make-up"]
+    },
+    "contact": {
+      "title": "Contact",
+      "email": "info@d2espa.co.za",
+      "phone": "+27 11 123 4567"
+    }
+  }
+}

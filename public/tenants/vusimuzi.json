@@ -1,0 +1,30 @@
+{
+  "template": "modern",
+  "name": "Vusimuzi Learning Centre",
+  "theme": { "primary": "#2563EB", "secondary": "#3B82F6", "bg": "#EFF6FF" },
+  "logo": "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400",
+  "hero": {
+    "title": "Empower Teens at Vusimuzi",
+    "subtitle": "Grade 10-12 Tutoring & After-School Lessons",
+    "image": "https://images.unsplash.com/photo-1698827624538-02ee6364cbd0?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+  },
+  "pages": {
+    "home": {
+      "title": "Home",
+      "content": "Boost grades with personalized tutoring."
+    },
+    "about": {
+      "title": "About",
+      "content": "Dedicated to Gauteng teens' success."
+    },
+    "services": {
+      "title": "Services",
+      "list": ["Math", "Science", "English", "After-School"]
+    },
+    "contact": {
+      "title": "Contact",
+      "email": "info@vusimuzi.co.za",
+      "phone": "+27 82 987 6543"
+    }
+  }
+}
