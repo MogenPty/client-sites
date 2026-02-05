@@ -1,13 +1,13 @@
 import Link from "next/link";
-import React from "react";
+import type { CSSProperties, ReactNode } from "react";
+import type { PageConfig, TenantConfig } from "@/lib/types";
 
 interface FullLayoutProps {
-  children: React.ReactNode;
-  config: any;
-  tenant: string;
+  children: ReactNode;
+  config: TenantConfig;
 }
 
-export function FullLayout({ children, config, tenant }: FullLayoutProps) {
+export function FullLayout({ children, config }: FullLayoutProps) {
   return (
     <div
       className="min-h-screen"
@@ -16,24 +16,26 @@ export function FullLayout({ children, config, tenant }: FullLayoutProps) {
           "--primary": config.theme.primary,
           "--secondary": config.theme.secondary,
           "--bg": config.theme.bg,
-        } as React.CSSProperties
+        } as CSSProperties
       }
     >
-      <header className="bg-[var(--primary)] text-white p-4 shadow-md">
+      <header className="bg-primary text-white p-4 shadow-md">
         <div className="container mx-auto flex justify-between items-center">
           <Link href="/" className="font-bold text-2xl">
             {config.name}
           </Link>
           <nav className="space-x-6">
-            {Object.entries(config.pages).map(([key, page]: [string, any]) => (
-              <Link
-                key={key}
-                href={key === "home" ? "/" : `/${key}`}
-                className="hover:text-[var(--bg)] transition-colors"
-              >
-                {page.title}
-              </Link>
-            ))}
+            {Object.entries(config.pages).map(
+              ([key, page]: [string, PageConfig]) => (
+                <Link
+                  key={key}
+                  href={key === "home" ? "/" : `/${key}`}
+                  className="hover:text-bg transition-colors"
+                >
+                  {page.title}
+                </Link>
+              ),
+            )}
           </nav>
         </div>
       </header>

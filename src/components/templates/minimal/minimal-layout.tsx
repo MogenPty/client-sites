@@ -1,9 +1,10 @@
 import Link from "next/link";
-import React from "react";
+import type { CSSProperties } from "react";
+import type { TenantConfig } from "@/lib/types";
 
 interface MinimalLayoutProps {
   children: React.ReactNode;
-  config: any;
+  config: TenantConfig;
   tenant: string;
 }
 
@@ -14,23 +15,23 @@ export function MinimalLayout({
 }: MinimalLayoutProps) {
   return (
     <div
-      className="min-h-screen flex flex-col justify-center items-center bg-[var(--bg)] p-8"
+      className="min-h-screen flex flex-col justify-center items-center bg-(--bg) p-8"
       style={
         {
           "--primary": config.theme.primary,
           "--secondary": config.theme.secondary,
           "--bg": config.theme.bg,
-        } as React.CSSProperties
+        } as CSSProperties
       }
     >
       <header className="mb-12 text-center">
         <Link
           href={`/${tenant}`}
-          className="font-black text-4xl text-[var(--primary)] mb-2 block"
+          className="font-black text-4xl text-primary mb-2 block"
         >
           {config.name}
         </Link>
-        <div className="h-1 w-20 bg-[var(--secondary)] mx-auto rounded-full"></div>
+        <div className="h-1 w-20 bg-secondary mx-auto rounded-full"></div>
       </header>
       <main className="w-full max-w-2xl bg-white/50 backdrop-blur-sm p-8 rounded-2xl shadow-xl ring-1 ring-gray-900/5">
         {children}
