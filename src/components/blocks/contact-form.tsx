@@ -1,9 +1,9 @@
 "use client";
 
-import { ContactFormProps } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import type { ContactFormProps } from "@/lib/types";
 
 export function ContactForm({ handler, config }: ContactFormProps) {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -11,7 +11,8 @@ export function ContactForm({ handler, config }: ContactFormProps) {
     const formData = new FormData(e.currentTarget);
     const data = Object.fromEntries(formData);
 
-    // Implementation placeholder - actual logic would depend on handler type
+    // TODO: Implement actual submission logic based on handler type
+    // Consider using a toast notification for user feedback  };
     console.log("Submitting to", handler, "with config", config, "data:", data);
     alert("Message sent! (Simulation)");
   };
@@ -22,7 +23,12 @@ export function ContactForm({ handler, config }: ContactFormProps) {
         <label htmlFor="name" className="text-sm font-medium">
           Name
         </label>
-        <Input id="name" name="name" required placeholder="Your name" />
+        <Input
+          id={`name-${handler}`}
+          name="name"
+          required
+          placeholder="Your name"
+        />
       </div>
 
       <div className="space-y-2">
@@ -30,7 +36,7 @@ export function ContactForm({ handler, config }: ContactFormProps) {
           Email
         </label>
         <Input
-          id="email"
+          id={`email-${handler}`}
           name="email"
           type="email"
           required
@@ -43,7 +49,7 @@ export function ContactForm({ handler, config }: ContactFormProps) {
           Message
         </label>
         <Textarea
-          id="message"
+          id={`message-${handler}`}
           name="message"
           required
           placeholder="How can we help?"

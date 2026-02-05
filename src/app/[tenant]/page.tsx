@@ -8,10 +8,7 @@ export default async function HomePage({
   params: Promise<{ tenant: string }>;
 }) {
   const _params = await params;
-  const config = await loadTenantConfig(_params.tenant).catch(() => {
-    notFound();
-  });
-
+  const config = await loadTenantConfig(_params.tenant).catch(() => notFound());
   const { pages } = config;
   const home = pages.home;
 

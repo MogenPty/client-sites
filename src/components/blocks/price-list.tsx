@@ -52,8 +52,16 @@ export function PriceList({ items }: PriceListProps) {
             )}
           </CardContent>
           <CardFooter>
-            <Button className="w-full">Enquire Now</Button>
-          </CardFooter>
+            <Button
+              className="w-full"
+              onClick={() => {
+                /* TODO: implement enquiry action */
+              }}
+              aria-label={`Enquire about ${item.name}`}
+            >
+              Enquire Now
+            </Button>
+          </CardFooter>{" "}
         </Card>
       ))}
     </div>

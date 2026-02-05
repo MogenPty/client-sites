@@ -20,7 +20,7 @@ export default function MinimalLayout({ config, children }: Props) {
             key={p}
             href={`/${pathname.split("/")[1]}/${p}`}
             className={`p-2 rounded-lg ${
-              pathname.endsWith(p) ? "bg-secondary" : ""
+              pathname.split("/").pop() === p ? "bg-secondary" : ""
             }`}
           >
             {config.pages[p].title}

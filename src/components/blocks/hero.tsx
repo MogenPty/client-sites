@@ -1,6 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { HeroProps } from "@/lib/types";
+import type { HeroProps } from "@/lib/types";
 
 export function Hero({ title, subtitle, image, cta }: HeroProps) {
   return (
@@ -14,8 +15,8 @@ export function Hero({ title, subtitle, image, cta }: HeroProps) {
         {cta && (
           <div className="flex flex-wrap gap-4 mt-4">
             <Button asChild className="bg-primary hover:bg-secondary">
-              <a href={cta.href}>{cta.text}</a>
-            </Button>
+              <Link href={cta.href}>{cta.text}</Link>
+            </Button>{" "}
           </div>
         )}
       </div>

@@ -16,6 +16,7 @@ export default async function TemplateSelector({ children, params }: Props) {
     full: FullLayout,
     modern: ModernLayout,
   };
-  const SelectedTemplate = TemplateMap[config.template || "full"];
+  const templateKey = config.template || "full";
+  const SelectedTemplate = TemplateMap[templateKey] ?? TemplateMap.full;
   return <SelectedTemplate config={config}>{children}</SelectedTemplate>;
 }

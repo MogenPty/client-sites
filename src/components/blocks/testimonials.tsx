@@ -1,18 +1,21 @@
 "use client";
 
-import { TestimonialsProps } from "@/lib/types";
-import { Card, CardContent } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useEffect, useState, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import type { TestimonialsProps } from "@/lib/types";
 
 export function Testimonials({ items, settings }: TestimonialsProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   // Filter based on limit
   const visibleItems =
-    settings.limit > 0 ? items.slice(0, settings.limit) : items;
+    settings.limit > 0 && items.length > settings.limit
+      ? items.slice(0, settings.limit)
+      : items;
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % visibleItems.length);
@@ -31,9 +34,10 @@ export function Testimonials({ items, settings }: TestimonialsProps) {
       }, 5000);
       return () => clearInterval(interval);
     }
-  }, [currentIndex, settings.autoScroll, visibleItems.length, nextSlide]);
+  }, [settings.autoScroll, visibleItems.length, nextSlide]);
 
-  if (settings.limit === 0) return null;
+  // Early return for empty items
+  if (settings.limit === 0 || visibleItems.length === 0) return null;
 
   // Simple carousel layout for now
   return (
@@ -52,6 +56,7 @@ export function Testimonials({ items, settings }: TestimonialsProps) {
               size="icon"
               className="absolute left-0 top-1/2 -translate-y-1/2"
               onClick={prevSlide}
+              aria-label="Previous testimonial"
             >
               <ChevronLeft className="h-8 w-8" />
             </Button>
@@ -60,9 +65,10 @@ export function Testimonials({ items, settings }: TestimonialsProps) {
               size="icon"
               className="absolute right-0 top-1/2 -translate-y-1/2"
               onClick={nextSlide}
+              aria-label="Next testimonial"
             >
               <ChevronRight className="h-8 w-8" />
-            </Button>
+            </Button>{" "}
           </>
         )}
 
@@ -72,7 +78,7 @@ export function Testimonials({ items, settings }: TestimonialsProps) {
             style={{ transform: `translateX(-${currentIndex * 100}%)` }}
           >
             {visibleItems.map((item, i) => (
-              <div key={i} className="min-w-full px-4">
+              <div key={`${item.name}-${i}`} className="min-w-full px-4">
                 <Card className="h-full">
                   <CardContent className="flex flex-col items-center text-center p-8 space-y-4">
                     {settings.showFaces && (
