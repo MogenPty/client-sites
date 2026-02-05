@@ -1,9 +1,10 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { notFound } from "next/navigation";
-import type { TenantConfig } from "./types";
+import { z } from "zod";
+import type { TenantConfig } from "@/lib/types";
 
-export async function loadTenantConfig(tenant: string) {
+export async function loadTenantConfig(tenant: string): Promise<TenantConfig> {
   // Validate tenant identifier to prevent path traversal
   if (!/^[a-zA-Z0-9_-]+$/.test(tenant)) {
     notFound();
@@ -14,11 +15,22 @@ export async function loadTenantConfig(tenant: string) {
     "public/tenants",
     `${tenant}.json`,
   );
-  let config: TenantConfig;
+
   try {
+    const TenantConfigSchema = z.object({
+      name: z.string(),
+      template: z.string(),
+      theme: z.object({
+        primary: z.string(),
+        secondary: z.string(),
+        bg: z.string(),
+      }),
+      logo: z.string(),
+      pages: z.record(z.string(), z.any()),
+    });
+
     const file = await fs.readFile(configPath, "utf-8");
-    config = JSON.parse(file);
-    return config;
+    return TenantConfigSchema.parse(JSON.parse(file));
   } catch {
     notFound();
   }

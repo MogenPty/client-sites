@@ -16,7 +16,7 @@ export function Hero({ title, subtitle, image, cta }: HeroProps) {
           <div className="flex flex-wrap gap-4 mt-4">
             <Button asChild className="bg-primary hover:bg-secondary">
               <Link href={cta.href}>{cta.text}</Link>
-            </Button>{" "}
+            </Button>
           </div>
         )}
       </div>

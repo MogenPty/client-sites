@@ -1,20 +1,23 @@
-import { PriceListProps } from "@/lib/types";
+import { Check, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
+  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardFooter,
-  CardDescription,
 } from "@/components/ui/card";
-import { Check, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import type { PriceListProps } from "@/lib/types";
 
 export function PriceList({ items }: PriceListProps) {
   return (
     <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-      {items.map((item, index) => (
-        <Card key={index} className="flex flex-col relative overflow-hidden">
+      {items.map((item) => (
+        <Card
+          key={item.name}
+          className="flex flex-col relative overflow-hidden"
+        >
           <CardHeader>
             <CardTitle>{item.name}</CardTitle>
             <CardDescription className="text-2xl font-bold text-primary">
@@ -27,8 +30,11 @@ export function PriceList({ items }: PriceListProps) {
           <CardContent className="flex-1">
             {item.features && item.features.length > 0 && (
               <ul className="space-y-3 mt-4">
-                {item.features.map((feature, fIndex) => (
-                  <li key={fIndex} className="flex items-start gap-2 text-sm">
+                {item.features.map((feature) => (
+                  <li
+                    key={`${item.name}-${feature.name}`}
+                    className="flex items-start gap-2 text-sm"
+                  >
                     {feature.type === "included" ? (
                       <Check className="h-5 w-5 text-green-500 shrink-0" />
                     ) : (
@@ -61,7 +67,7 @@ export function PriceList({ items }: PriceListProps) {
             >
               Enquire Now
             </Button>
-          </CardFooter>{" "}
+          </CardFooter>
         </Card>
       ))}
     </div>

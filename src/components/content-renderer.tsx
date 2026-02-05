@@ -28,32 +28,30 @@ export function ContentRenderer({
       {components.map((component) => {
         switch (component.type) {
           case "Hero":
-            return <Hero key={`${component.type}`} {...component.props} />;
+            return <Hero key={`${component.id}`} {...component.props} />;
           case "Content":
-            return <Content key={`${component.type}`} {...component.props} />;
+            return <Content key={`${component.id}`} {...component.props} />;
           case "Testimonials":
             return (
-              <Testimonials key={`${component.type}`} {...component.props} />
+              <Testimonials key={`${component.id}`} {...component.props} />
             );
           case "ContactInfo":
-            return (
-              <ContactInfo key={`${component.type}`} {...component.props} />
-            );
+            return <ContactInfo key={`${component.id}`} {...component.props} />;
           case "PriceList":
-            return <PriceList key={`${component.type}`} {...component.props} />;
-          case "Map":
-            return <ShowMap key={`${component.type}`} {...component.props} />;
+            return <PriceList key={`${component.id}`} {...component.props} />;
+          case "ShowMap":
+            return <ShowMap key={`${component.id}`} {...component.props} />;
           case "ContactForm":
-            return (
-              <ContactForm key={`${component.type}`} {...component.props} />
-            );
-          default:
+            return <ContactForm key={`${component.id}`} {...component.props} />;
+          default: {
+            const _component = component as ComponentConfig;
             return (
               <MissingComponent
-                key={`missing-component`}
-                type={(component as ComponentConfig).type}
+                key={`missing-component-${_component.id}`}
+                type={_component.type}
               />
             );
+          }
         }
       })}
     </div>

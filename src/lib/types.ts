@@ -72,13 +72,13 @@ export type PriceListProps = {
 };
 
 export type ComponentConfig =
-  | { type: "Hero"; props: HeroProps }
-  | { type: "Testimonials"; props: TestimonialsProps }
-  | { type: "Content"; props: ContentProps }
-  | { type: "Map"; props: MapProps }
-  | { type: "ContactForm"; props: ContactFormProps }
-  | { type: "ContactInfo"; props: ContactInfoProps }
-  | { type: "PriceList"; props: PriceListProps };
+  | { id: "hero"; type: "Hero"; props: HeroProps }
+  | { id: "testimonials"; type: "Testimonials"; props: TestimonialsProps }
+  | { id: "content"; type: "Content"; props: ContentProps }
+  | { id: "show-map"; type: "ShowMap"; props: MapProps }
+  | { id: "contact-form"; type: "ContactForm"; props: ContactFormProps }
+  | { id: "contact-info"; type: "ContactInfo"; props: ContactInfoProps }
+  | { id: "price-list"; type: "PriceList"; props: PriceListProps };
 
 export interface PageConfig {
   title: string;
