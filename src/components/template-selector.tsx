@@ -1,20 +1,21 @@
-import { loadTenant } from "@/lib/loadTenant";
-import MinimalLayout from "./templates/minimal";
+import { loadTenantConfig } from "@/lib/loadTenant";
 import FullLayout from "./templates/full";
+import MinimalLayout from "./templates/minimal";
 import ModernLayout from "./templates/modern";
 
 interface Props {
   children: React.ReactNode;
-  params: { tenant: string };
+  params: Promise<{ tenant: string }>;
 }
 
 export default async function TemplateSelector({ children, params }: Props) {
-  const config = await loadTenant(params.tenant);
+  const _params = await params;
+  const config = await loadTenantConfig(_params.tenant);
   const TemplateMap: Record<string, React.ComponentType<any>> = {
     minimal: MinimalLayout,
     full: FullLayout,
     modern: ModernLayout,
   };
-  const SelectedTemplate = TemplateMap[config.layout || "full"];
+  const SelectedTemplate = TemplateMap[config.template || "full"];
   return <SelectedTemplate config={config}>{children}</SelectedTemplate>;
 }

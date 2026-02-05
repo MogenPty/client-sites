@@ -3,28 +3,152 @@
   "name": "Vusimuzi Learning Centre",
   "theme": { "primary": "#2563EB", "secondary": "#3B82F6", "bg": "#EFF6FF" },
   "logo": "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400",
-  "hero": {
-    "title": "Empower Teens at Vusimuzi",
-    "subtitle": "Grade 10-12 Tutoring & After-School Lessons",
-    "image": "https://images.unsplash.com/photo-1698827624538-02ee6364cbd0?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-  },
   "pages": {
     "home": {
       "title": "Home",
-      "content": "Boost grades with personalized tutoring."
+      "components": [
+        {
+          "type": "Hero",
+          "props": {
+            "title": "Empower Teens at Vusimuzi",
+            "subtitle": "Grade 10-12 Tutoring & After-School Lessons",
+            "image": "https://images.unsplash.com/photo-1698827624538-02ee6364cbd0?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+            "cta": {
+              "text": "Book a Session",
+              "href": "/vusimuzi/contact"
+            }
+          }
+        },
+        {
+          "type": "Content",
+          "props": {
+            "content": "Boost grades with personalized tutoring.\n\nAt Vusimuzi, we believe every student has the potential to excel. Our dedicated tutors provide personalized attention to help Grade 10-12 students master their subjects."
+          }
+        },
+        {
+          "type": "Testimonials",
+          "props": {
+            "items": [
+              {
+                "name": "Thabo M.",
+                "text": "Vusimuzi helped me get distinction in Math! The tutors are patient and explain things clearly.",
+                "role": "Grade 12 Student",
+                "image": "https://randomuser.me/api/portraits/men/32.jpg"
+              },
+              {
+                "name": "Sarah K.",
+                "text": "My daughter's confidence has soared since joining. Highly recommend their after-school program.",
+                "role": "Parent",
+                "image": "https://randomuser.me/api/portraits/women/44.jpg"
+              }
+            ],
+            "settings": {
+              "showFaces": true,
+              "autoScroll": true,
+              "limit": -1
+            }
+          }
+        }
+      ]
     },
     "about": {
-      "title": "About",
-      "content": "Dedicated to Gauteng teens' success."
+      "title": "About Us",
+      "slug": "about",
+      "components": [
+        {
+          "type": "Content",
+          "props": {
+            "content": "Dedicated to Gauteng teens' success. We started with a small group of students and have grown to serve the entire community.\n\nOur mission is to bridge the gap in education and provide affordable, high-quality tutoring."
+          }
+        }
+      ]
     },
     "services": {
       "title": "Services",
-      "list": ["Math", "Science", "English", "After-School"]
+      "slug": "services",
+      "components": [
+        {
+          "type": "Content",
+          "props": {
+            "content": "We offer a range of services tailored to high school students."
+          }
+        },
+        {
+          "type": "PriceList",
+          "props": {
+            "items": [
+              {
+                "name": "Basic Tutoring",
+                "price": "R200/month",
+                "description": "Weekly group sessions for one subject.",
+                "features": [
+                  { "name": "1 Subject", "type": "included" },
+                  { "name": "Weekly Session", "type": "included" },
+                  { "name": "Exam Prep", "type": "optional", "price": "R50" }
+                ]
+              },
+              {
+                "name": "Premium Tutoring",
+                "price": "R500/month",
+                "description": "One-on-one attention for multiple subjects.",
+                "features": [
+                  { "name": "3 Subjects", "type": "included" },
+                  { "name": "2 Weekly Sessions", "type": "included" },
+                  { "name": "Exam Prep", "type": "included" }
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "contact": {
-      "title": "Contact",
-      "email": "info@vusimuzi.co.za",
-      "phone": "+27 82 987 6543"
+      "title": "Contact Us",
+      "slug": "contact",
+      "components": [
+        {
+          "type": "ContactInfo",
+          "props": {
+            "branches": [
+              {
+                "name": "Head Office",
+                "address": "Tambo Section, Maboloka, North West",
+                "phone": "+27 82 987 6543",
+                "email": "info@vusimuzi.co.za"
+              },
+              {
+                "name": "Nkandla Office",
+                "address": "Vuminhlanvo, Nkandla, KwaZulu-Natal",
+                "phone": "+27 82 123 4567"
+              }
+            ]
+          }
+        },
+        {
+          "type": "Map",
+          "props": {
+            "lat": -26.2485,
+            "lng": 27.854,
+            "label": "Vusimuzi Learning Centre",
+            "zoom": 13
+          }
+        },
+        {
+          "type": "Content",
+          "props": {
+            "content": "Send us a message below:"
+          }
+        },
+        {
+          "type": "ContactForm",
+          "props": {
+            "handler": "formspree",
+            "config": {
+              "formId": "xvjzqzqz"
+            }
+          }
+        }
+      ]
     }
   }
 }
