@@ -32,21 +32,26 @@ export async function proxy(request: NextRequest) {
   } else {
     // 1. Check explicit domain mapping in DB with a direct JOIN
     // This is more robust than the relational query API in some environments
-    const results = await db
-      .select({
-        domain: domains.domain,
-        tenantId: domains.tenantId,
-        tenant: tenants,
-      })
-      .from(domains)
-      .leftJoin(tenants, eq(domains.tenantId, tenants.id))
-      .where(eq(domains.domain, hostWithoutPort))
-      .limit(1);
+    try {
+      const results = await db
+        .select({
+          domain: domains.domain,
+          tenantId: domains.tenantId,
+          tenant: tenants,
+        })
+        .from(domains)
+        .leftJoin(tenants, eq(domains.tenantId, tenants.id))
+        .where(eq(domains.domain, hostWithoutPort))
+        .limit(1);
 
-    mapping = results[0] || null;
+      mapping = results[0] || null;
 
-    // Update cache
-    domainCache.set(hostWithoutPort, { mapping, expiry: now + CACHE_TTL });
+      // Update cache
+      domainCache.set(hostWithoutPort, { mapping, expiry: now + CACHE_TTL });
+    } catch (error) {
+      console.error("Domain lookup failed:", error);
+      mapping = null;
+    }
   }
 
   if (mapping?.tenant) {
@@ -58,7 +63,7 @@ export async function proxy(request: NextRequest) {
     if (forcedDomain && hostWithoutPort !== forcedDomain) {
       const url = request.nextUrl.clone();
       url.host = forcedDomain;
-      return NextResponse.redirect(url, 301);
+      return NextResponse.redirect(url, 302);
     }
 
     const url = request.nextUrl.clone();

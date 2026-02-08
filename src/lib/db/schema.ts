@@ -40,12 +40,7 @@ export const pages = pgTable(
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [
-    {
-      uniqueSlug: unique("pages_tenant_id_slug_unique").on(
-        table.tenantId,
-        table.slug,
-      ),
-    },
+    unique("pages_tenant_id_slug_unique").on(table.tenantId, table.slug),
   ],
 );
 
@@ -58,9 +53,11 @@ export const tenantUsers = pgTable(
     userId: text("user_id").notNull(), // Neon Auth User ID
     role: text("role").default("editor").notNull(),
   },
-  (table) => ({
-    pk: primaryKey({ columns: [table.tenantId, table.userId] }),
-  }),
+  (table) => [
+    {
+      pk: primaryKey({ columns: [table.tenantId, table.userId] }),
+    },
+  ],
 );
 
 export const tenantsRelations = relations(tenants, ({ many }) => ({
