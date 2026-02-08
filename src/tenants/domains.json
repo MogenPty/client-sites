@@ -1,0 +1,44 @@
+{
+  "domains": [
+    {
+      "tenant": "vusimuzi",
+      "domains": [
+        "vusimuzi.lvh.me",
+        "web.vusimuzi.org.za",
+        "www.vusimuzi.co.za",
+        "vusimuzi.org.za",
+        "vusimuzi.local"
+      ],
+      "forcedDomain": null
+    },
+    {
+      "tenant": "down2earth",
+      "domains": [
+        "down2earth.lvh.me",
+        "down2earth.co.za",
+        "www.down2earth.co.za"
+      ],
+      "forcedDomain": null
+    },
+    {
+      "tenant": "lighters",
+      "domains": ["lighters.lvh.me", "lighters.co.za", "www.lighters.co.za"],
+      "forcedDomain": null
+    },
+    {
+      "tenant": "valencia",
+      "domains": [
+        "valencia.lvh.me",
+        "valencia.co.za",
+        "www.valencia.co.za",
+        "valencia.local"
+      ],
+      "forcedDomain": null
+    },
+    {
+      "tenant": "acme",
+      "domains": ["acme.lvh.me", "acme.co.za", "www.acme.co.za"],
+      "forcedDomain": null
+    }
+  ]
+}
