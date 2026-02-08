@@ -16,6 +16,14 @@ const domainCache = new Map<
   { mapping: DomainMapping; expiry: number }
 >();
 const CACHE_TTL = 60 * 1000; // 1 minute
+const MAX_CACHE_SIZE = 1000;
+
+function evictExpired() {
+  const now = Date.now();
+  for (const [key, value] of domainCache) {
+    if (value.expiry <= now) domainCache.delete(key);
+  }
+}
 
 export async function proxy(request: NextRequest) {
   const hostname = request.headers.get("host") || "";
@@ -46,6 +54,7 @@ export async function proxy(request: NextRequest) {
 
       mapping = results[0] || null;
 
+      if (domainCache.size > MAX_CACHE_SIZE) evictExpired();
       // Update cache
       domainCache.set(hostWithoutPort, { mapping, expiry: now + CACHE_TTL });
     } catch (error) {

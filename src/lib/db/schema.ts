@@ -53,11 +53,7 @@ export const tenantUsers = pgTable(
     userId: text("user_id").notNull(), // Neon Auth User ID
     role: text("role").default("editor").notNull(),
   },
-  (table) => [
-    {
-      pk: primaryKey({ columns: [table.tenantId, table.userId] }),
-    },
-  ],
+  (table) => [primaryKey({ columns: [table.tenantId, table.userId] })],
 );
 
 export const tenantsRelations = relations(tenants, ({ many }) => ({
