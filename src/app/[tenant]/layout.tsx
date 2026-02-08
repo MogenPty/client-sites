@@ -1,12 +1,52 @@
-import { notFound } from "next/navigation";
-import fs from "node:fs/promises";
-import path from "node:path";
-
+import { headers } from "next/headers";
+import type { Metadata } from "next";
 import { FullLayout } from "@/components/templates/full/full-layout";
 import { ModernLayout } from "@/components/templates/modern/modern-layout";
 import { MinimalLayout } from "@/components/templates/minimal/minimal-layout";
 import { DefaultLayout } from "@/components/templates/default-layout";
 import { loadTenantConfig } from "@/lib/loadTenant";
+import domainData from "@/tenants/domains.json";
+import type { DomainRegistry } from "@/lib/types";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ tenant: string }>;
+}): Promise<Metadata> {
+  const { tenant } = await params;
+  const config = await loadTenantConfig(tenant);
+  const head = await headers();
+  const host = head.get("host") || "";
+  const [hostWithoutPort] = host.split(":");
+
+  const registry = domainData as DomainRegistry;
+  const mapping = registry.domains.find((d) => d.tenant === tenant);
+
+  // Determine canonical domain
+  let canonicalHost = hostWithoutPort;
+  if (mapping) {
+    if (mapping.forcedDomain) {
+      canonicalHost = mapping.forcedDomain;
+    } else if (
+      !mapping.domains.includes(hostWithoutPort) &&
+      mapping.domains.length > 0
+    ) {
+      // If the current host isn't in the list (e.g. dev localhost),
+      // use the first configured domain as canonical
+      canonicalHost = mapping.domains[0];
+    }
+  }
+
+  return {
+    title: {
+      template: `%s | ${config.name}`,
+      default: config.name,
+    },
+    alternates: {
+      canonical: `https://${canonicalHost}`,
+    },
+  };
+}
 
 export default async function TenantLayout({
   children,

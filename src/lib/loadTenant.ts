@@ -26,6 +26,8 @@ export async function loadTenantConfig(tenant: string): Promise<TenantConfig> {
         bg: z.string(),
       }),
       logo: z.string(),
+      domains: z.array(z.string()).default([]),
+      forcedDomain: z.string().optional(),
       pages: z.record(z.string(), z.any()),
     });
 

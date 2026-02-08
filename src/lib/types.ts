@@ -95,5 +95,17 @@ export interface TenantConfig {
     bg: string;
   };
   logo: string;
+  domains: string[];
+  forcedDomain?: string;
   pages: Record<string, PageConfig>;
+}
+
+export interface TenantDomainConfig {
+  tenant: string;
+  domains: string[];
+  forcedDomain?: string | null;
+}
+
+export interface DomainRegistry {
+  domains: TenantDomainConfig[];
 }
