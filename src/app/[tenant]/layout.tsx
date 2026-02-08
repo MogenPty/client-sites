@@ -42,9 +42,11 @@ export async function generateMetadata({
       template: `%s | ${config.name}`,
       default: config.name,
     },
-    alternates: {
-      canonical: `https://${canonicalHost}`,
-    },
+    ...(canonicalHost && {
+      alternates: {
+        canonical: `https://${canonicalHost}`,
+      },
+    }),
   };
 }
 

@@ -96,7 +96,7 @@ export interface TenantConfig {
   };
   logo: string;
   domains: string[];
-  forcedDomain?: string;
+  forcedDomain?: string | null;
   pages: Record<string, PageConfig>;
 }
 

@@ -9,7 +9,7 @@
         "vusimuzi.org.za",
         "vusimuzi.local"
       ],
-      "forcedDomain": ""
+      "forcedDomain": null
     },
     {
       "tenant": "down2earth",
@@ -17,11 +17,13 @@
         "down2earth.lvh.me",
         "down2earth.co.za",
         "www.down2earth.co.za"
-      ]
+      ],
+      "forcedDomain": null
     },
     {
       "tenant": "lighters",
-      "domains": ["lighters.lvh.me", "lighters.co.za", "www.lighters.co.za"]
+      "domains": ["lighters.lvh.me", "lighters.co.za", "www.lighters.co.za"],
+      "forcedDomain": null
     },
     {
       "tenant": "valencia",
@@ -36,7 +38,7 @@
     {
       "tenant": "acme",
       "domains": ["acme.lvh.me", "acme.co.za", "www.acme.co.za"],
-      "forcedDomain": ""
+      "forcedDomain": null
     }
   ]
 }

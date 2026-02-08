@@ -1,7 +1,6 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-import domainData from "./tenants/domains.json";
+import { type NextRequest, NextResponse } from "next/server";
 import type { DomainRegistry } from "./lib/types";
+import domainData from "./tenants/domains.json";
 
 export function proxy(request: NextRequest) {
   const hostname = request.headers.get("host") || "";
