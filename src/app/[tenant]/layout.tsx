@@ -1,12 +1,12 @@
-import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { FullLayout } from "@/components/templates/full/full-layout";
-import { ModernLayout } from "@/components/templates/modern/modern-layout";
-import { MinimalLayout } from "@/components/templates/minimal/minimal-layout";
+import { headers } from "next/headers";
 import { DefaultLayout } from "@/components/templates/default-layout";
+import { FullLayout } from "@/components/templates/full/full-layout";
+import { MinimalLayout } from "@/components/templates/minimal/minimal-layout";
+import { ModernLayout } from "@/components/templates/modern/modern-layout";
 import { loadTenantConfig } from "@/lib/loadTenant";
-import domainData from "@/tenants/domains.json";
 import type { DomainRegistry } from "@/lib/types";
+import domainData from "@/tenants/domains.json";
 
 export async function generateMetadata({
   params,
