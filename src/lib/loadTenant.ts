@@ -25,13 +25,16 @@ export async function loadTenantConfig(
     .from(pages)
     .where(eq(pages.tenantId, tenant.id));
 
-  const pagesMap: Record<string, PageConfig> = {};
-  tenantPages.forEach((p) => {
-    pagesMap[p.slug] = {
-      title: p.title,
-      components: p.components as ComponentConfig[],
-    };
-  });
+  const pagesMap: Record<string, PageConfig> = tenantPages.reduce(
+    (acc, p) => {
+      acc[p.slug] = {
+        title: p.title,
+        components: p.components as ComponentConfig[],
+      };
+      return acc;
+    },
+    {} as Record<string, PageConfig>,
+  );
 
   return {
     name: tenant.name,

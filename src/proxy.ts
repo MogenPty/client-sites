@@ -32,7 +32,10 @@ export async function proxy(request: NextRequest) {
 
     mapping = results[0] || null;
   } catch (error) {
-    console.error("Domain lookup failed:", error);
+    console.error("Domain lookup failed:", {
+      hostname: hostWithoutPort,
+      error,
+    });
     mapping = null;
   }
 
