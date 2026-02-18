@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
-  allowedDevOrigins: ["*.lvh.me", "localhost"],
+  allowedDevOrigins: ["*.lvh.me", "localhost", "*", "*.local"],
   images: {
     remotePatterns: [
       {

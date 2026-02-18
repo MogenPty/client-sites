@@ -52,7 +52,12 @@ export async function proxy(request: NextRequest) {
     }
 
     const url = request.nextUrl.clone();
-    url.pathname = `/${tenant.tenantCode}${url.pathname}`;
+    if (
+      !url.pathname.startsWith(`/${tenant.tenantCode}/`) &&
+      url.pathname !== `/${tenant.tenantCode}`
+    ) {
+      url.pathname = `/${tenant.tenantCode}${url.pathname}`;
+    }
     return NextResponse.rewrite(url);
   }
 
@@ -62,8 +67,12 @@ export async function proxy(request: NextRequest) {
 
   if (subdomain && subdomain !== "www") {
     const url = request.nextUrl.clone();
-    // Rewrite to /[tenant] route
-    url.pathname = `/${subdomain}${url.pathname}`;
+    if (
+      !url.pathname.startsWith(`/${subdomain}/`) &&
+      url.pathname !== `/${subdomain}`
+    ) {
+      url.pathname = `/${subdomain}${url.pathname}`;
+    }
     return NextResponse.rewrite(url);
   }
 
