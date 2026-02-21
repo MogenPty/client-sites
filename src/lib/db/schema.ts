@@ -44,17 +44,41 @@ export const pages = pgTable(
   ],
 );
 
+export const users = pgTable("users", {
+  id: text("id").primaryKey(), // Neon Auth ID
+  email: text("email").notNull(),
+  globalRole: text("global_role").default("none").notNull(), // 'system_admin', 'system_user', 'none'
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const tenantUsers = pgTable(
   "tenant_users",
   {
     tenantId: uuid("tenant_id")
       .notNull()
       .references(() => tenants.id, { onDelete: "cascade" }),
-    userId: text("user_id").notNull(), // Neon Auth User ID
-    role: text("role").default("editor").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role").default("editor").notNull(), // 'admin', 'editor'
   },
   (table) => [primaryKey({ columns: [table.tenantId, table.userId] })],
 );
+
+export const usersRelations = relations(users, ({ many }) => ({
+  tenantUsers: many(tenantUsers),
+}));
+
+export const tenantUsersRelations = relations(tenantUsers, ({ one }) => ({
+  user: one(users, {
+    fields: [tenantUsers.userId],
+    references: [users.id],
+  }),
+  tenant: one(tenants, {
+    fields: [tenantUsers.tenantId],
+    references: [tenants.id],
+  }),
+}));
 
 export const tenantsRelations = relations(tenants, ({ many }) => ({
   domains: many(domains),
