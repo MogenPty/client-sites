@@ -36,8 +36,8 @@ export default async function AdminLayout({
     user.globalRole === "system_admin" ||
     user.globalRole === "system_user";
   const hasAccess =
-    userRoleInTenant !== undefined || user.globalRole !== "none";
-
+    userRoleInTenant !== undefined ||
+    (user.globalRole && user.globalRole !== "none");
   if (!hasAccess) {
     redirect("/admin/selector");
   }

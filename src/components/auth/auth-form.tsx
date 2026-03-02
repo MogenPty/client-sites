@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { signIn, authClient } from "@/lib/auth-client";
+import { smartSignUpAction, sendMagicLinkAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -40,33 +41,46 @@ export function AuthForm({ mode }: AuthFormProps) {
 
     try {
       if (mode === "sign-in") {
-        const { error: authError } = await signIn.email({
+        const result = await signIn.email({
           email,
           password,
         });
-        if (authError) throw authError;
+        console.log("[AuthForm] Sign-in result:", result);
+        if (result.error) throw result.error;
         window.location.href = "/admin";
       } else if (mode === "sign-up") {
-        const { error: authError } = await authClient.signUp.email({
+        const result = await smartSignUpAction({
           email,
           password,
           name,
         });
-        if (authError) throw authError;
-        window.location.href = `/auth/verify-email?email=${encodeURIComponent(email)}`;
+
+        if (result.error) {
+          setError(result.error);
+          return;
+        }
+
+        if (result.message) {
+          setSuccess(result.message);
+        }
+
+        if (result.redirect) {
+          setTimeout(() => {
+            window.location.href = result.redirect!;
+          }, 2000);
+        }
       } else if (mode === "forgot-password") {
-        const { error: authError } = await authClient.forgetPassword({
+        const { error: authError } = await (authClient as any).forgetPassword({
           email,
           redirectTo: "/auth/reset-password",
         });
         if (authError) throw authError;
         setSuccess("Password reset link sent to your email.");
       }
-    } catch (err: unknown) {
+    } catch (err: any) {
+      console.error("[AuthForm] Error in handleSubmit:", err);
       const message =
-        err instanceof Error
-          ? err.message
-          : "An error occurred. Please try again.";
+        err?.message || err?.code || "An error occurred. Please try again.";
       setError(message);
     } finally {
       setIsLoading(false);
@@ -74,15 +88,26 @@ export function AuthForm({ mode }: AuthFormProps) {
   };
 
   const handleMagicLink = async () => {
+    if (!email.trim()) {
+      setError("Please enter your email address.");
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
+
     try {
-      const { error: authError } = await signIn.magicLink({
-        email,
-      });
-      if (authError) throw authError;
+      const result = await sendMagicLinkAction(email);
+
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+
       setMagicLinkSent(true);
-      setSuccess("Magic link sent! Check your inbox.");
+      if (result.message) {
+        setSuccess(result.message);
+      }
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "Failed to send magic link.";
@@ -109,27 +134,111 @@ export function AuthForm({ mode }: AuthFormProps) {
     }
   };
 
+  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const handleOtpChange = (index: number, value: string) => {
+    const digit = value.replace(/\D/g, "").slice(-1);
+    const next = [...otp];
+    next[index] = digit;
+    setOtp(next);
+    if (digit && index < 5) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (
+    index: number,
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleOtpVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+    try {
+      // @ts-expect-error - emailOtp is a property of signIn, but types might be challenging here
+      const { error: authError } = await (signIn as any).emailOtp({
+        email,
+        otp: otp.join(""),
+      });
+      if (authError) throw authError;
+      window.location.href = "/admin";
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Failed to verify code.";
+      setError(message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   if (magicLinkSent) {
     return (
       <Card className="w-full max-w-md mx-auto border-none shadow-2xl bg-white/90 backdrop-blur-md">
-        <CardContent className="pt-10 pb-10 text-center space-y-4">
+        <CardHeader className="pt-10 text-center space-y-4">
           <div className="mx-auto w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center">
             <Mail className="w-8 h-8 text-black" />
           </div>
           <CardTitle className="text-2xl font-bold">Check your email</CardTitle>
           <p className="text-zinc-500">
-            We sent a magic link to{" "}
-            <span className="font-medium text-black">{email}</span>. Click the
-            link to sign in instantly.
+            We sent a login code to{" "}
+            <span className="font-medium text-black">{email}</span>. Enter it
+            below to sign in.
           </p>
-          <Button
-            variant="outline"
-            className="mt-4"
-            onClick={() => setMagicLinkSent(false)}
-          >
-            Back to sign in
-          </Button>
-        </CardContent>
+        </CardHeader>
+        <form onSubmit={handleOtpVerify}>
+          <CardContent className="space-y-6">
+            {error && (
+              <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-sm font-medium text-center">
+                {error}
+              </div>
+            )}
+            <div className="flex gap-2 justify-center">
+              {otp.map((digit, i) => (
+                <input
+                  key={`otp-input-${i}`}
+                  ref={(el) => {
+                    inputRefs.current[i] = el;
+                  }}
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={1}
+                  value={digit}
+                  onChange={(e) => handleOtpChange(i, e.target.value)}
+                  onKeyDown={(e) => handleOtpKeyDown(i, e)}
+                  disabled={isLoading}
+                  className="w-12 h-14 text-center text-xl font-bold rounded-xl border-2 border-zinc-200 bg-zinc-50 focus:border-black focus:outline-none transition-colors disabled:opacity-50"
+                  // biome-ignore lint/nursery/noAutoFocus: Required for better UX in OTP flow
+                  autoFocus={i === 0}
+                />
+              ))}
+            </div>
+            <Button
+              className="w-full bg-black hover:bg-zinc-800 text-white h-12 rounded-xl text-sm font-bold transition-all shadow-lg"
+              type="submit"
+              disabled={isLoading || otp.join("").length < 6}
+            >
+              {isLoading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                "Verify & Sign In"
+              )}
+            </Button>
+            <Button
+              variant="ghost"
+              className="w-full text-zinc-500 hover:text-black"
+              onClick={() => setMagicLinkSent(false)}
+              type="button"
+            >
+              Back to sign in
+            </Button>
+          </CardContent>
+        </form>
       </Card>
     );
   }

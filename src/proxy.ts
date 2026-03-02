@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { auth } from "./lib/auth";
+import { getAuthWithOrigins } from "./lib/auth";
 import { db } from "./lib/db";
 import { domains, tenants } from "./lib/db/schema";
 
@@ -44,12 +44,14 @@ export async function proxy(request: NextRequest) {
   // 2. Handle Custom Domain Logic
   if (tenant) {
     // Handle Forced Domain Redirection
-    if (tenant.forcedDomain && hostWithoutPort !== tenant.forcedDomain) {
+    if (
+      tenant.forcedDomain?.trim() &&
+      hostWithoutPort !== tenant.forcedDomain.trim()
+    ) {
       const url = request.nextUrl.clone();
-      url.host = tenant.forcedDomain;
+      url.host = tenant.forcedDomain.trim();
       return NextResponse.redirect(url, 301);
     }
-
     // Rewrite to Tenant Path Segment (unless it's an auth path)
     const url = request.nextUrl.clone();
     const isAuthPath = url.pathname.startsWith("/auth/");
@@ -63,12 +65,37 @@ export async function proxy(request: NextRequest) {
     }
 
     // Authentication for Admin Routes on Custom Domains
-    if (pathname.includes("/admin")) {
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) {
       try {
-        const { data: sessionData } = await auth.getSession();
-        if (!sessionData?.user) {
-          const loginUrl = new URL("/auth/sign-in", request.url);
-          loginUrl.searchParams.set("callbackUrl", request.url);
+        const authWithOrigins = await getAuthWithOrigins(request);
+        const { data: session } = await authWithOrigins.getSession({
+          fetchOptions: {
+            headers: request.headers,
+          },
+        });
+
+        console.log("[Proxy] Session Check for /admin:", {
+          hasCookie: !!request.headers.get("cookie"),
+          cookieNames: request.headers
+            .get("cookie")
+            ?.split(";")
+            .map((c) => c.trim().split("=")[0]),
+          hasUser: !!session?.user,
+        });
+        if (!session?.user) {
+          const protocol = request.headers.get("x-forwarded-proto") || "http";
+          const host =
+            request.headers.get("x-forwarded-host") ||
+            request.headers.get("host") ||
+            hostname;
+          const currentUrl = `${protocol}://${host}${pathname}${request.nextUrl.search}`;
+
+          console.log(
+            `[Proxy] No session for ${pathname} on custom domain. Redirecting to login.`,
+            { currentUrl },
+          );
+          const loginUrl = new URL("/auth/sign-in", currentUrl);
+          loginUrl.searchParams.set("callbackUrl", currentUrl);
           return NextResponse.redirect(loginUrl);
         }
       } catch (err) {
@@ -90,10 +117,31 @@ export async function proxy(request: NextRequest) {
 
     if (isRootAdmin && !isActuallyTenantPath) {
       try {
-        const { data: sessionData } = await auth.getSession();
+        const authWithOrigins = await getAuthWithOrigins(request);
+        const cookieHeader = request.headers.get("cookie");
+        const { data: sessionData } = await authWithOrigins.getSession({
+          fetchOptions: {
+            headers: request.headers,
+          },
+        });
+        console.log(`[Proxy] System host session check for ${pathname}:`, {
+          hasCookie: !!cookieHeader,
+          hasUser: !!sessionData?.user,
+        });
         if (!sessionData?.user) {
-          const loginUrl = new URL("/auth/sign-in", request.url);
-          loginUrl.searchParams.set("callbackUrl", request.url);
+          const protocol = request.headers.get("x-forwarded-proto") || "http";
+          const host =
+            request.headers.get("x-forwarded-host") ||
+            request.headers.get("host") ||
+            hostname;
+          const currentUrl = `${protocol}://${host}${pathname}${request.nextUrl.search}`;
+
+          console.log(
+            `[Proxy] No session for ${pathname} on system host. Redirecting to login.`,
+            { currentUrl },
+          );
+          const loginUrl = new URL("/auth/sign-in", currentUrl);
+          loginUrl.searchParams.set("callbackUrl", currentUrl);
           return NextResponse.redirect(loginUrl);
         }
       } catch (err) {

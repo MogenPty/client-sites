@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import {
   jsonb,
+  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -44,11 +45,21 @@ export const pages = pgTable(
   ],
 );
 
+export const globalRoleEnum = pgEnum("global_role", [
+  "system_admin",
+  "system_user",
+  "none",
+]);
+
 export const users = pgTable("users", {
   id: text("id").primaryKey(), // Neon Auth ID
-  email: text("email").notNull(),
-  globalRole: text("global_role").default("none").notNull(), // 'system_admin', 'system_user', 'none'
+  email: text("email").notNull().unique(),
+  emailVerified: timestamp("email_verified"), // Better Auth uses timestamp for verification date
+  image: text("image"),
+  name: text("name"),
+  globalRole: globalRoleEnum("global_role").default("none").notNull(), // 'system_admin', 'system_user', 'none'
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const tenantUsers = pgTable(

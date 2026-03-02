@@ -25,18 +25,32 @@ export default function VerifyEmailPage() {
   useEffect(() => {
     if (!token) return;
 
+    const abortController = new AbortController();
+
     fetch(`/api/auth/verify-email?token=${token}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
+      signal: abortController.signal,
     })
       .then((res) => {
-        if (res.ok) setStatus("success");
-        else setStatus("idle");
+        if (res.ok) {
+          setStatus("success");
+        } else {
+          setStatus("idle");
+          setErrorMsg(
+            "The verification link is invalid or has expired. Please enter the code manually.",
+          );
+        }
       })
       .catch(() => {
         // fallback – let user enter code manually
         setStatus("idle");
+        setErrorMsg(
+          "The verification link is invalid or has expired. Please enter the code manually.",
+        );
       });
+
+    return () => abortController.abort();
   }, [token]);
 
   const handleChange = (index: number, value: string) => {

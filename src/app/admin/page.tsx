@@ -39,7 +39,9 @@ export default async function SystemAdminDashboard() {
   }
 
   const allTenants = await db.select().from(tenants);
-  const allUsers = await db.select().from(tenantUsers);
+  const allUsers = await db
+    .selectDistinct({ userId: tenantUsers.userId })
+    .from(tenantUsers);
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
@@ -70,7 +72,7 @@ export default async function SystemAdminDashboard() {
         <Card>
           <CardHeader>
             <CardTitle className="text-sm font-medium text-zinc-500">
-              Total Users
+              Total Tenant Users
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -131,7 +133,8 @@ export default async function SystemAdminDashboard() {
               `https://${tenant.tenantCode}.localhost`;
 
             if (!domain.startsWith("http")) {
-              domain = `http://${domain}:${host.split(":")[1]}`;
+              const port = host.split(":")[1];
+              domain = port ? `http://${domain}:${port}` : `https://${domain}`;
             }
             return (
               <Card

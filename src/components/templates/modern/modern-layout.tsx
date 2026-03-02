@@ -1,16 +1,15 @@
 import Link from "next/link";
-import React from "react";
+import type React from "react";
 
 interface ModernLayoutProps {
   children: React.ReactNode;
   config: any;
-  tenant: string;
 }
 
-export function ModernLayout({ children, config, tenant }: ModernLayoutProps) {
+export function ModernLayout({ children, config }: ModernLayoutProps) {
   return (
     <div
-      className="min-h-screen bg-[var(--bg)] text-slate-900 font-sans"
+      className="min-h-screen bg-(--bg) text-slate-900 font-sans"
       style={
         {
           "--primary": config.theme.primary,
@@ -24,7 +23,7 @@ export function ModernLayout({ children, config, tenant }: ModernLayoutProps) {
           <div className="flex justify-between h-16 items-center">
             <Link
               href="/"
-              className="font-extrabold text-xl tracking-tight text-[var(--primary)]"
+              className="font-extrabold text-xl tracking-tight text-primary"
             >
               {config.name}
             </Link>
@@ -34,11 +33,11 @@ export function ModernLayout({ children, config, tenant }: ModernLayoutProps) {
                   <Link
                     key={key}
                     href={key === "home" ? "/" : `/${key}`}
-                    className="text-gray-700 hover:text-[var(--primary)] font-medium transition-colors"
+                    className="text-gray-700 hover:text-primary font-medium transition-colors"
                   >
                     {page.title}
                   </Link>
-                )
+                ),
               )}
             </div>
           </div>
