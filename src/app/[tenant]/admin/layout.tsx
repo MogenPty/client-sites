@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getCurrentUser, getUserTenants, signOut } from "@/lib/auth";
+import { getCurrentUser, getUserTenants } from "@/lib/auth";
+import { signOutAction } from "@/app/actions/auth";
 import { redirect, notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -92,12 +93,7 @@ export default async function AdminLayout({
             </>
           )}
           <div className="h-4 w-px bg-zinc-200" />
-          <form
-            action={async () => {
-              "use server";
-              await signOut();
-            }}
-          >
+          <form action={signOutAction}>
             <button
               type="submit"
               className="text-xs font-semibold text-zinc-500 hover:text-red-600 transition-colors"

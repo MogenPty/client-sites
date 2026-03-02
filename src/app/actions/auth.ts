@@ -1,10 +1,11 @@
 "use server";
 
-import { db } from "@/lib/db";
-import { users } from "@/lib/db/schema";
-import { getAuthWithOrigins } from "@/lib/auth";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
+import { redirect as navRedirect } from "next/navigation";
+import { getAuthWithOrigins } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { users } from "@/lib/db/schema";
 
 export async function smartSignUpAction(formData: {
   email: string;
@@ -104,4 +105,27 @@ export async function sendMagicLinkAction(email: string) {
     console.error("[AuthAction] Error in sendMagicLinkAction:", error);
     return { error: error.message || "Failed to send code." };
   }
+}
+
+export async function signOutAction() {
+  const reqHeaders = await headers();
+  const host = reqHeaders.get("host") || "";
+  const proto = reqHeaders.get("x-forwarded-proto") || "http";
+  const dummyReq = new Request(`${proto}://${host}/api/auth`, {
+    headers: reqHeaders,
+  });
+
+  const auth = await getAuthWithOrigins(dummyReq);
+
+  try {
+    await auth.signOut({
+      fetchOptions: {
+        headers: reqHeaders,
+      },
+    });
+  } catch (err) {
+    console.error("[AuthAction] Error in signOutAction:", err);
+  }
+
+  navRedirect("/auth/sign-in");
 }
