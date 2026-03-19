@@ -7,7 +7,7 @@ export function cn(...inputs: ClassValue[]) {
 
 export function requireEnv(name: string | undefined): string {
   if (!name) {
-    throw new Error(`Missing required environment variable: ${name}`);
+    throw new Error(`Environment variable ${name} must be provided`);
   }
 
   const value = process.env[name];

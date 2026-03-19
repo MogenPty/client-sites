@@ -133,7 +133,13 @@ export default async function SystemAdminDashboard() {
               `https://${tenant.tenantCode}.localhost`;
 
             if (!domain.startsWith("http")) {
-              const port = host.split(":")[1];
+              let port: string | null = null;
+              try {
+                const parsedHost = new URL(`http://${host}`);
+                port = parsedHost.port || null;
+              } catch {
+                // Invalid host format, proceed without port
+              }
               domain = port ? `http://${domain}:${port}` : `https://${domain}`;
             }
             return (

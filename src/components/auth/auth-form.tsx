@@ -45,7 +45,6 @@ export function AuthForm({ mode }: AuthFormProps) {
           email,
           password,
         });
-        console.log("[AuthForm] Sign-in result:", result);
         if (result.error) throw result.error;
         window.location.href = "/admin";
       } else if (mode === "sign-up") {

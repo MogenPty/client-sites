@@ -21,23 +21,16 @@ export async function POST(
   const { path } = await params;
   const pathStr = path.join("/");
 
-  console.info("[Path Str]", pathStr);
-
   // Restrict Tenant Sign-in
   if (pathStr === "sign-in/email" || pathStr === "sign-in/email-otp") {
     const hostname = req.headers.get("host") || "";
     const isSystemHost = getIsSystemHost(hostname);
 
-    console.info("Restrict Tenant Sign-In", hostname, isSystemHost);
-
     if (!isSystemHost) {
-      console.info(">> This is not a SystemHost");
       const clone = req.clone();
       try {
         const body = await clone.json();
         const email = body.email;
-
-        console.info(">> Email", email);
 
         if (email) {
           const [hostWithoutPort] = hostname.split(":");
@@ -46,15 +39,11 @@ export async function POST(
             where: eq(domains.domain, hostWithoutPort),
           });
 
-          console.info(">> Domain Result", domainResult);
-
           if (domainResult) {
             // 2. Find user in the new neon_auth.user table
             const neonUserRecord = await db.query.userInNeonAuth.findFirst({
               where: eq(userInNeonAuth.email, email),
             });
-
-            console.info(">> Neon User Record", neonUserRecord);
 
             if (neonUserRecord) {
               // 3. Check if explicitly linked to this tenant
@@ -65,17 +54,12 @@ export async function POST(
                 ),
               });
 
-              console.info(">> Link", link);
-
               // Allow if linked OR if the user has a system role in userInNeonAuth
               const isSystemUser =
                 neonUserRecord.role === "system_admin" ||
                 neonUserRecord.role === "system_user";
 
               if (!link && !isSystemUser) {
-                console.warn(
-                  `[Auth] Access denied for ${email} on tenant domain ${hostname}`,
-                );
                 return NextResponse.json(
                   {
                     error:

@@ -42,14 +42,14 @@ export default function VerifyEmailPage() {
           );
         }
       })
-      .catch(() => {
+      .catch((err) => {
+        if (err.name === "AbortError") return;
         // fallback – let user enter code manually
         setStatus("idle");
         setErrorMsg(
           "The verification link is invalid or has expired. Please enter the code manually.",
         );
       });
-
     return () => abortController.abort();
   }, [token]);
 
