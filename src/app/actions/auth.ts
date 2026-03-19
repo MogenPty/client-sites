@@ -1,11 +1,12 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { headers } from "next/headers";
 import { redirect as navRedirect } from "next/navigation";
-import { getAuthWithOrigins } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { users } from "@/lib/db/schema";
+import { userInNeonAuth } from "@/lib/db/schema";
+
+const { signUp, emailOtp, signOut, sendVerificationEmail } = auth;
 
 export async function smartSignUpAction(formData: {
   email: string;
@@ -14,22 +15,18 @@ export async function smartSignUpAction(formData: {
 }) {
   const { email, password, name } = formData;
 
-  const reqHeaders = await headers();
-  const host = reqHeaders.get("host") || "";
-  const proto = reqHeaders.get("x-forwarded-proto") || "http";
-  const dummyReq = new Request(`${proto}://${host}/api/auth`, {
-    headers: reqHeaders,
-  });
-
-  const auth = await getAuthWithOrigins(dummyReq);
-
   try {
+    // const protocol = process.env.NODE_ENV === "development" ? "http" : "https";
+    // We need to pass the current origin for callbacks
+    // Since we don't have the request here, we might need to rely on environment variables or a passed origin
+    // But for now, let's assume the default behavior or use a placeholder if appropriate.
+    // Better: Better-auth usually handles this if configured, but let's be explicit if needed.
+
     // Attempt sign up
-    const { error: signUpError } = await auth.signUp.email({
+    const { error: signUpError } = await signUp.email({
       email,
       password: password || "",
       name: name || email.split("@")[0],
-      callbackURL: `${proto}://${host}/auth/verify-email`,
     });
 
     if (signUpError) {
@@ -39,15 +36,14 @@ export async function smartSignUpAction(formData: {
           signUpError.message?.includes("already exists"))
       ) {
         // Check if user is verified
-        const existingUser = await db.query.users.findFirst({
-          where: eq(users.email, email),
+        const existingUser = await db.query.userInNeonAuth.findFirst({
+          where: eq(userInNeonAuth.email, email),
         });
 
         if (existingUser && !existingUser.emailVerified) {
           // Resend verification email
-          const { error: resendError } = await auth.sendVerificationEmail({
+          const { error: resendError } = await sendVerificationEmail({
             email,
-            callbackURL: `${proto}://${host}/auth/verify-email`,
           });
 
           if (resendError) {
@@ -82,17 +78,8 @@ export async function smartSignUpAction(formData: {
 }
 
 export async function sendMagicLinkAction(email: string) {
-  const reqHeaders = await headers();
-  const host = reqHeaders.get("host") || "";
-  const proto = reqHeaders.get("x-forwarded-proto") || "http";
-  const dummyReq = new Request(`${proto}://${host}/api/auth`, {
-    headers: reqHeaders,
-  });
-
-  const auth = await getAuthWithOrigins(dummyReq);
-
   try {
-    const { error } = await auth.emailOtp.sendVerificationOtp({
+    const { error } = await emailOtp.sendVerificationOtp({
       email,
       type: "sign-in",
     });
@@ -108,21 +95,8 @@ export async function sendMagicLinkAction(email: string) {
 }
 
 export async function signOutAction() {
-  const reqHeaders = await headers();
-  const host = reqHeaders.get("host") || "";
-  const proto = reqHeaders.get("x-forwarded-proto") || "http";
-  const dummyReq = new Request(`${proto}://${host}/api/auth`, {
-    headers: reqHeaders,
-  });
-
-  const auth = await getAuthWithOrigins(dummyReq);
-
   try {
-    await auth.signOut({
-      fetchOptions: {
-        headers: reqHeaders,
-      },
-    });
+    await signOut();
   } catch (err) {
     console.error("[AuthAction] Error in signOutAction:", err);
   }

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type React from "react";
+import type { PageConfig, TenantConfig } from "@/lib/types";
 
 interface ModernLayoutProps {
   children: React.ReactNode;
-  config: any;
+  config: TenantConfig;
 }
 
 export function ModernLayout({ children, config }: ModernLayoutProps) {
@@ -29,7 +30,7 @@ export function ModernLayout({ children, config }: ModernLayoutProps) {
             </Link>
             <div className="hidden md:flex space-x-8">
               {Object.entries(config.pages).map(
-                ([key, page]: [string, any]) => (
+                ([key, page]: [string, PageConfig]) => (
                   <Link
                     key={key}
                     href={key === "home" ? "/" : `/${key}`}

@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getAuthWithOrigins } from "./lib/auth";
+import { auth, getIsSystemHost } from "./lib/auth";
 import { db } from "./lib/db";
 import { domains, tenants } from "./lib/db/schema";
 
@@ -14,11 +14,7 @@ export async function proxy(request: NextRequest) {
   const [hostWithoutPort] = hostname.split(":");
 
   // 1. Resolve Tenant Mapping from Domain
-  // Optimize: Avoid DB call for known system development hosts
-  const isSystemHost =
-    hostWithoutPort === "localhost" ||
-    hostWithoutPort === "client-sites.local" ||
-    hostWithoutPort === process.env.NEXT_PUBLIC_MAIN_DOMAIN;
+  const isSystemHost = getIsSystemHost(hostname);
 
   let tenant = null;
   if (!isSystemHost) {
@@ -67,19 +63,10 @@ export async function proxy(request: NextRequest) {
     // Authentication for Admin Routes on Custom Domains
     if (pathname === "/admin" || pathname.startsWith("/admin/")) {
       try {
-        const authWithOrigins = await getAuthWithOrigins(request);
-        const { data: session } = await authWithOrigins.getSession({
-          fetchOptions: {
-            headers: request.headers,
-          },
-        });
+        const { data: session } = await auth.getSession();
 
         console.log("[Proxy] Session Check for /admin:", {
           hasCookie: !!request.headers.get("cookie"),
-          cookieNames: request.headers
-            .get("cookie")
-            ?.split(";")
-            .map((c) => c.trim().split("=")[0]),
           hasUser: !!session?.user,
         });
         if (!session?.user) {
@@ -117,15 +104,9 @@ export async function proxy(request: NextRequest) {
 
     if (isRootAdmin && !isActuallyTenantPath) {
       try {
-        const authWithOrigins = await getAuthWithOrigins(request);
-        const cookieHeader = request.headers.get("cookie");
-        const { data: sessionData } = await authWithOrigins.getSession({
-          fetchOptions: {
-            headers: request.headers,
-          },
-        });
+        const { data: sessionData } = await auth.getSession();
         console.log(`[Proxy] System host session check for ${pathname}:`, {
-          hasCookie: !!cookieHeader,
+          hasCookie: !!request.headers.get("cookie"),
           hasUser: !!sessionData?.user,
         });
         if (!sessionData?.user) {
