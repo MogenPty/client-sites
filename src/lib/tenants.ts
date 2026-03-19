@@ -1,4 +1,5 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+
 import { db } from "./db";
 import { domains, tenants } from "./db/schema";
 

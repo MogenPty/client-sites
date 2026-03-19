@@ -1,5 +1,5 @@
-import { verifyEmail, emailOtp } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import { emailOtp, verifyEmail } from "@/lib/auth";
 
 export async function POST(req: Request) {
   try {
@@ -46,7 +46,7 @@ export async function GET(req: Request) {
       );
     }
 
-    const { error } = await verifyEmail({ token });
+    const { error } = await verifyEmail({ query: { token } });
 
     if (error) {
       return NextResponse.json(

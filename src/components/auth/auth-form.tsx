@@ -160,8 +160,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     setIsLoading(true);
     setError(null);
     try {
-      // @ts-expect-error - emailOtp is a property of signIn, but types might be challenging here
-      const { error: authError } = await (signIn as any).emailOtp({
+      const { error: authError } = await signIn.emailOtp({
         email,
         otp: otp.join(""),
       });

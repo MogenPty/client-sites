@@ -1,12 +1,15 @@
-import { db } from "@/lib/db";
-import { tenants, tenantUsers } from "@/lib/db/schema";
+import { headers } from "next/headers";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/auth";
-import { redirect } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import { db } from "@/lib/db";
+import { tenants, tenantUsers } from "@/lib/db/schema";
 import { getFirstTenantDomain } from "@/lib/tenants";
-import { headers } from "next/headers";
+
+import type { Tenant } from "@/lib/types";
 
 export default async function SystemAdminDashboard() {
   const user = await getCurrentUser();
@@ -27,7 +30,7 @@ export default async function SystemAdminDashboard() {
     });
 
     if (userTenants.length === 1) {
-      redirect(`/${userTenants[0].tenant.tenantCode}/admin`);
+      redirect(`/${(userTenants[0].tenant as Tenant).tenantCode}/admin`);
     }
 
     if (userTenants.length > 1) {
