@@ -109,3 +109,126 @@ export interface TenantDomainConfig {
 export interface DomainRegistry {
   domains: TenantDomainConfig[];
 }
+
+// Types for Neon Auth
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  image?: string;
+  createdAt: string;
+  updatedAt: string;
+  role?: string;
+  banned?: boolean;
+  banReason?: string;
+  banExpires?: string;
+}
+
+export interface Session {
+  id: string;
+  expiresAt: string;
+  token: string;
+  createdAt: string;
+  updatedAt: string;
+  ipAddress?: string;
+  userAgent?: string;
+  userId: string;
+  impersonatedBy?: string;
+  activeOrganizationId?: string;
+}
+
+export interface Organization {
+  id: string;
+  name: string;
+  slug: string;
+  logo?: string;
+  createdAt: string;
+  metadata?: string;
+}
+
+export interface Account {
+  id: string;
+  accountId: string;
+  providerId: string;
+  userId: string;
+  accessToken?: string;
+  refreshToken?: string;
+  idToken?: string;
+  accessTokenExpiresAt?: string;
+  refreshTokenExpiresAt?: string;
+  scope?: string;
+  password?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Verification {
+  id: string;
+  identifier: string;
+  value: string;
+  expiresAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Jwk {
+  id: string;
+  publicKey: string;
+  privateKey: string;
+  createdAt: string;
+  expiresAt?: string;
+}
+
+export interface Member {
+  id: string;
+  organizationId: string;
+  userId: string;
+  role: string;
+  createdAt: string;
+}
+
+export interface Invitation {
+  id: string;
+  organizationId: string;
+  email: string;
+  role?: string;
+  status: string;
+  expiresAt: string;
+  createdAt: string;
+  inviterId: string;
+}
+
+// Types for Application
+
+export interface Tenant {
+  id: string;
+  tenantCode: string;
+  name: string;
+  template: string;
+  logo?: string;
+  theme: Record<string, unknown>;
+  forcedDomain?: string | null;
+  createdAt: string;
+}
+
+export interface Domain {
+  domain: string;
+  tenantId: string;
+}
+
+export interface Page {
+  id: string;
+  tenantId: string;
+  slug: string;
+  title: string;
+  components: Record<string, unknown>;
+  updatedAt: string;
+}
+
+export interface TenantUser {
+  tenantId: string;
+  userId: string;
+  role: string;
+}

@@ -70,11 +70,7 @@ export default async function TenantLayout({
 
   switch (template) {
     case "modern":
-      return (
-        <ModernLayout config={config} tenant={tenant}>
-          {children}
-        </ModernLayout>
-      );
+      return <ModernLayout config={config}>{children}</ModernLayout>;
     case "minimal":
       return (
         <MinimalLayout config={config} tenant={tenant}>

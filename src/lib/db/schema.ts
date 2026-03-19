@@ -1,6 +1,9 @@
-import { relations } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import {
+  boolean,
+  foreignKey,
   jsonb,
+  pgSchema,
   pgTable,
   primaryKey,
   text,
@@ -9,68 +12,103 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-export const tenants = pgTable("tenants", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  tenantCode: text("tenant_code").notNull().unique(), // The human-readable identifier (e.g. vusimuzi)
-  name: text("name").notNull(),
-  template: text("template").notNull(),
-  logo: text("logo"),
-  theme: jsonb("theme").notNull(),
-  forcedDomain: text("forced_domain"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+/**
+ * Neon Auth Schema (Managed)
+ */
+export const neonAuth = pgSchema("neon_auth");
 
-export const domains = pgTable("domains", {
-  domain: text("domain").primaryKey(),
-  tenantId: uuid("tenant_id")
-    .notNull()
-    .references(() => tenants.id, { onDelete: "cascade" }),
-});
+export const userInNeonAuth = neonAuth.table(
+  "user",
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    name: text().notNull(),
+    email: text().notNull(),
+    emailVerified: boolean().notNull(),
+    image: text(),
+    createdAt: timestamp({ withTimezone: true, mode: "string" })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp({ withTimezone: true, mode: "string" })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    role: text(),
+    banned: boolean(),
+    banReason: text(),
+    banExpires: timestamp({ withTimezone: true, mode: "string" }),
+  },
+  (table) => [unique("user_email_key").on(table.email)],
+);
+
+/**
+ * Application Tables (Public Schema)
+ */
+export const tenants = pgTable(
+  "tenants",
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    tenantCode: text("tenant_code").notNull(),
+    name: text().notNull(),
+    template: text().notNull(),
+    logo: text(),
+    theme: jsonb().notNull(),
+    forcedDomain: text("forced_domain"),
+    createdAt: timestamp("created_at", { mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [unique("tenants_tenant_code_unique").on(table.tenantCode)],
+);
+
+export const domains = pgTable(
+  "domains",
+  {
+    domain: text().primaryKey().notNull(),
+    tenantId: uuid("tenant_id").notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.tenantId],
+      foreignColumns: [tenants.id],
+      name: "domains_tenant_id_tenants_id_fk",
+    }).onDelete("cascade"),
+  ],
+);
 
 export const pages = pgTable(
   "pages",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    tenantId: uuid("tenant_id")
-      .notNull()
-      .references(() => tenants.id, { onDelete: "cascade" }),
-    slug: text("slug").notNull(),
-    title: text("title").notNull(),
-    components: jsonb("components").notNull(),
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    tenantId: uuid("tenant_id").notNull(),
+    slug: text().notNull(),
+    title: text().notNull(),
+    components: jsonb().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [
-    unique("pages_tenant_id_slug_unique").on(table.tenantId, table.slug),
+    foreignKey({
+      columns: [table.tenantId],
+      foreignColumns: [tenants.id],
+      name: "pages_tenant_id_tenants_id_fk",
+    }).onDelete("cascade"),
   ],
 );
 
 export const tenantUsers = pgTable(
   "tenant_users",
   {
-    tenantId: uuid("tenant_id")
-      .notNull()
-      .references(() => tenants.id, { onDelete: "cascade" }),
-    userId: text("user_id").notNull(), // Neon Auth User ID
-    role: text("role").default("editor").notNull(),
+    tenantId: uuid("tenant_id").notNull(),
+    userId: text("user_id").notNull(),
+    role: text().default("editor").notNull(),
   },
-  (table) => [primaryKey({ columns: [table.tenantId, table.userId] })],
+  (table) => [
+    foreignKey({
+      columns: [table.tenantId],
+      foreignColumns: [tenants.id],
+      name: "tenant_users_tenant_id_tenants_id_fk",
+    }).onDelete("cascade"),
+    primaryKey({
+      columns: [table.tenantId, table.userId],
+      name: "tenant_users_tenant_id_user_id_pk",
+    }),
+  ],
 );
-
-export const tenantsRelations = relations(tenants, ({ many }) => ({
-  domains: many(domains),
-  pages: many(pages),
-}));
-
-export const domainsRelations = relations(domains, ({ one }) => ({
-  tenant: one(tenants, {
-    fields: [domains.tenantId],
-    references: [tenants.id],
-  }),
-}));
-
-export const pagesRelations = relations(pages, ({ one }) => ({
-  tenant: one(tenants, {
-    fields: [pages.tenantId],
-    references: [tenants.id],
-  }),
-}));
